@@ -1,55 +1,28 @@
-// Waste collection schedules data model definitions for MijnAfvalwijzer API
+// Waste collection schedules data model definitions for the RMN (Burgerportaal) API
 
-export interface RawMijnAfvalwijzerResponse {
-    readonly response?: string;
-    readonly data?:     RawMijnAfvalwijzerPayload;
-    readonly error?:    string;
+/** Response to an anonymous sign-up. */
+export interface RawRmnSignUpResponse {
+    readonly idToken:      string;
+    readonly refreshToken: string;
 }
 
-export interface RawMijnAfvalwijzerPayload {
-    readonly gemeente?: string;
-    readonly info?: RawWasteCollectionInfo;
-    readonly langs?: {
-        readonly response?: string;
-        readonly data?: Record<string, string>;
-        readonly error?: string;
-    };
-    readonly options?: any;
-    readonly ophaaldagen?: {
-        readonly response?: string;
-        readonly data?: RawWasteCollectionDay[];
-        readonly error?: any;
-    },
+/** Response to an ID token refresh. */
+export interface RawRmnTokenResponse {
+    readonly id_token: string;
+}
+
+export interface RawRmnAddress {
+    readonly addressId: string;
+    readonly addition?: string | null;
     /* There's more... */
 }
 
-export interface RawWasteCollectionInfo {
-    readonly postcode?: string;
-    readonly huisnummer?: string;
-    readonly straat?: string;
-    readonly street?: string;
-    readonly letter?: string;
-    readonly plaats?: string;
-    readonly latitude?: string;
-    readonly longitude?: string;
-    readonly version?: number;
-    readonly afvaldataVersion?: string;
-    readonly contentVersion?: string;
-    readonly iconsVersion?: string;
-    readonly templatesVersion?: string;
-    readonly pushNotificationID?: string;
-    readonly gemeenteName?: string;
-    readonly country?: string;
-    readonly customerID?: string;
-    readonly afvalDataId?: string;
-    readonly afvalshopEmail?: string;
+export interface RawRmnCollectionDay {
+    /** Date in the ISO format, at midnight UTC. */
+    readonly collectionDate: string;
+    /** Waste type, such as 'REST' or 'Grof Groen'. */
+    readonly fraction: string;
     /* There's more... */
-}
-
-export interface RawWasteCollectionDay {
-    nameType: string;
-    type: string;
-    date: string;
 }
 
 export type DateName = '' | 'yesterday' | 'today' | 'tomorrow';

@@ -52,7 +52,6 @@ export const configuration: Partial<InfoPiConfig> = {
     wasteSchedule: {
         enabled:              true,
         refreshRate:          6 * 60 * 60 * 1000 /* Once in 6 hours */,
-        apiKey:              '-api-key-here-',
         postalCode:          '1234AA',
         houseNumber:         '123',
         houseNumberAddition: 'XYZ',

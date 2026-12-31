@@ -19,7 +19,7 @@
                         </div>
                     </div>
                 </td>
-                <td class="waste-type" [class]="`type-${cd.type}`">{{ cd.type | titlecase }}</td>
+                <td class="waste-type" [class]="`type-${cd.type.replaceAll(' ', '-')}`">{{ cd.type | titlecase }}</td>
             </tr>
         }
     </table>

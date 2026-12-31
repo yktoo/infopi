@@ -93,4 +93,4 @@ Data providers
 * Train info: [Nederlandse Spoorwegen](http://www.ns.nl/)
 * FX rates: [ECB](https://www.ecb.europa.eu)
 * Home automation: locally-run [OpenHAB](https://www.openhab.org/).
-* Waste collection schedule (for the Netherlands): [mijnafvalwijzer.nl](https://www.mijnafvalwijzer.nl/)
+* Waste collection schedule (for the RMN region in the Netherlands): [rmn.nl](https://www.rmn.nl/)

@@ -1,10 +1,11 @@
-import { Component, computed, effect, input } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { HttpHeaders, httpResource } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Subscription, timer } from 'rxjs';
 import { WasteScheduleConfig } from '../../core/config/config';
 import { SpinnerDirective } from '../../core/spinner/spinner.directive';
-import { DateName, RawMijnAfvalwijzerResponse, WasteCollectionDay } from './models';
+import { DateName, WasteCollectionDay } from './models';
+import { RmnService } from './rmn.service';
 
 @Component({
     selector: 'app-waste-schedule',
@@ -18,27 +19,24 @@ import { DateName, RawMijnAfvalwijzerResponse, WasteCollectionDay } from './mode
 })
 export class WasteScheduleComponent {
 
+    /** Maps lowercased RMN waste types to the displayed ones. Unlisted types are displayed as is. */
+    private static readonly wasteTypeMap: Readonly<Record<string, string | undefined>> = {
+        'rest':  'restafval',
+        'gft+e': 'gft',
+        'gfte':  'gft',
+        'opk':   'papier',
+        'pbd':   'pmd',
+    };
+
+    private readonly rmn = inject(RmnService);
+
     /** Component configuration. */
     readonly config = input.required<WasteScheduleConfig>();
 
     /** Waste collection schedule resource. */
-    readonly wcsResource = httpResource<RawMijnAfvalwijzerResponse>(() => {
-        const cfg = this.config();
-        return {
-            url: 'https://api.mijnafvalwijzer.nl/webservices/appsinput/',
-            headers: new HttpHeaders({'Content-Type': 'application/json'}),
-            params: {
-                apikey:     cfg.apiKey,
-                method:     'postcodecheck',
-                postcode:   cfg.postalCode,
-                street:     '',
-                huisnummer: cfg.houseNumber,
-                toevoeging: cfg.houseNumberAddition,
-                app_name:   'afvalwijzer',
-                platform:   'web',
-                langs:      'nl',
-            },
-        };
+    readonly wcsResource = rxResource({
+        params: () => this.config(),
+        stream: ({params}) => this.rmn.getCalendar(params),
     });
 
     /** Waste collection data being displayed. */
@@ -54,11 +52,11 @@ export class WasteScheduleComponent {
         const oneDay = 24 * 3600 * 1000;
 
         // Process the raw days
-        return this.wcsResource.value().data?.ophaaldagen?.data
+        return this.wcsResource.value()
             // Convert into a "parsed" model
-            ?.map<WasteCollectionDay>(rd => {
+            .map<WasteCollectionDay>(rd => {
                 // Parse the string into a Date
-                const date = new Date(rd.date);
+                const date = new Date(rd.collectionDate);
 
                 // Determine the "date name"
                 let dateName: DateName = '';
@@ -70,7 +68,9 @@ export class WasteScheduleComponent {
                 } else if (tDiff <= -oneDay && tDiff > -2*oneDay) {
                     dateName = 'tomorrow';
                 }
-                return {type: rd.type, date, dateName, daysFromNow: Math.floor(-tDiff / oneDay)};
+                const fraction = rd.fraction.trim().toLowerCase();
+                const type = WasteScheduleComponent.wasteTypeMap[fraction] ?? fraction;
+                return {type, date, dateName, daysFromNow: Math.floor(-tDiff / oneDay)};
             })
             // Sort by date
             .sort((a, b) => a.date.getTime() - b.date.getTime())

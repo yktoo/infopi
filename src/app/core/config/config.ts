@@ -52,8 +52,6 @@ export interface TrainScheduleConfig extends InfoBlockConfig {
 }
 
 export interface WasteScheduleConfig extends InfoBlockConfig {
-    /** afvalwijzer.nl API key. */
-    apiKey: string;
     /** Postal code of the address. */
     postalCode: string;
     /** House number of the address. */
@@ -135,7 +133,6 @@ export class InfoPiConfigImpl implements InfoPiConfig {
     readonly wasteSchedule: WasteScheduleConfig = {
         enabled: false,
         refreshRate: 3600 * 1000,
-        apiKey: '',
         postalCode: '',
         houseNumber: '',
         houseNumberAddition: '',
